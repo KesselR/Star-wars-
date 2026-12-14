@@ -27,7 +27,7 @@ export class ComboCalculator {
   }
 
   register(kind: ActionKind): number {
-    let gain = 0;
+    let gain: number;
     const repeats = this.recent.slice(-2).filter((k) => k === kind).length;
     switch (kind) {
       case 'abyss':

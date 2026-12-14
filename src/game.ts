@@ -403,32 +403,29 @@ export class Game {
     );
   }
 
-  /** Kinematik für die beiden Finisher. */
+  /** Kinematik für die beiden Finisher: Kamera seitlich-hinter dem Spieler, Boss bleibt im Bild. */
   startFinisher(kind: 'force' | 'sword', boss: Boss): void {
     this.finisherActive = true;
     this.slow(0.55, 6);
-    const base = Math.atan2(this.player.k.pos.x - boss.k.pos.x, this.player.k.pos.z - boss.k.pos.z);
+    const P = this.player.k.pos;
+    const dir = new THREE.Vector3(boss.k.pos.x - P.x, 0, boss.k.pos.z - P.z);
+    if (dir.lengthSq() < 0.01) dir.set(0, 0, -1);
+    dir.normalize();
+    const perp = new THREE.Vector3(-dir.z, 0, dir.x);
+    const start = P.clone();
     this.camera.play({
       t: 0,
       dur: 8,
       fn: (u, out) => {
         const bp = boss.k.pos;
-        const a = base + 1.1 + u * (kind === 'force' ? 2.2 : 1.4);
-        const r = kind === 'force' ? 6.5 + u * 8 : 4.2 + u * 1.5;
-        const tgt = new THREE.Vector3(bp.x, Math.max(bp.y, -3) + 1.4, bp.z);
-        out.pos.set(
-          Math.cos(a) * r + (kind === 'force' ? 0 : bp.x),
-          1.8 + u * 3,
-          Math.sin(a) * r + (kind === 'force' ? 0 : bp.z),
-        );
-        if (kind === 'force')
-          out.pos.set(
-            this.player.k.pos.x + Math.cos(a) * r,
-            1.8 + u * 3,
-            this.player.k.pos.z + Math.sin(a) * r,
-          );
-        out.look.copy(tgt);
-        out.fov = 48;
+        const swing = kind === 'force' ? 0.6 + u * 0.9 : 1.2 + u * 0.5;
+        out.pos
+          .copy(start)
+          .addScaledVector(dir, -3.4 + u * 2.0)
+          .addScaledVector(perp, 2.4 * swing);
+        out.pos.y = 1.7 + u * 1.2;
+        out.look.set(bp.x, Math.max(bp.y, -8) + 1.3, bp.z);
+        out.fov = kind === 'force' ? 52 : 46;
       },
     });
   }

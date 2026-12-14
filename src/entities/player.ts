@@ -591,6 +591,7 @@ export class Player {
       .normalize()
       .multiplyScalar(o.knock ?? 3);
     if (o.kind !== 'bolt' || dmg >= 12) this.enter('hurt');
+    else if (this.state === 'attack') this.enter('free');
     this.comboWindow = 0;
     g.combo.onPlayerHit();
     g.audio.hurt();

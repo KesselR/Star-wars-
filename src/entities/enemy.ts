@@ -665,7 +665,7 @@ export class Enemy {
       dmg *= 0.12;
       if (this.armor <= 0) {
         this.armor = 0;
-        this.rig.armor && (this.rig.armor.visible = false);
+        if (this.rig.armor) this.rig.armor.visible = false;
         g.fx.sparks(this.chest(), 40, [3, 2.2, 1.0], 9);
         g.fx.splinters(this.chest(), 14, 8);
         g.gfx.addShake(0.4);

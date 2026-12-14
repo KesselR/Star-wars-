@@ -585,10 +585,11 @@ export class Boss extends Enemy {
     this.setState('finisher');
     g.ui.finisherPrompt(false);
     g.player.setCinematic(true, kind === 'force' ? 'grab' : 'finisher');
-    const away = new THREE.Vector3(this.k.pos.x, 0, this.k.pos.z);
+    // Wurfrichtung: vom Spieler weg (die Kamera steht beim Spieler, der Boss bleibt im Bild)
+    const away = new THREE.Vector3(this.k.pos.x - g.player.k.pos.x, 0, this.k.pos.z - g.player.k.pos.z);
     if (away.lengthSq() < 0.01) away.set(1, 0, 0);
     away.normalize();
-    this.finVel.copy(away).multiplyScalar(26).setY(5);
+    this.finVel.copy(away).multiplyScalar(24).setY(5);
     // Spieler vor dem Boss positionieren
     const f = this.facing().negate();
     void f;
@@ -621,8 +622,8 @@ export class Boss extends Enemy {
         if (t < 1.5) {
           g.audio.throwSound();
           g.gfx.shockwaveAt(this.chest(), 1.4);
-          g.gfx.addFlash(0.2);
-          g.fx.forceBurst(this.chest(), { x: this.finVel.x / 26, z: this.finVel.z / 26 }, 40);
+          g.gfx.addFlash(0.06);
+          g.fx.forceBurst(this.chest(), { x: this.finVel.x / 24, z: this.finVel.z / 24 }, 18);
         }
         this.finVel.y -= 30 * dt;
         k.pos.addScaledVector(this.finVel, dt);
@@ -638,8 +639,8 @@ export class Boss extends Enemy {
     if (t < 0.5) return 'kneel';
     if (t >= 0.62 && !this.finished) {
       this.finished = true;
-      g.fx.sparks(this.chest(), 80, [6, 5, 4], 12);
-      g.gfx.addFlash(0.5);
+      g.fx.sparks(this.chest(), 50, [3, 2.5, 2], 12);
+      g.gfx.addFlash(0.12);
       g.gfx.addShake(1);
       g.audio.boom(1);
       g.audio.hit(1);

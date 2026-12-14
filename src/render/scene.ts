@@ -23,8 +23,9 @@ void main(){
   col = mix(col, deep, smoothstep(0.45, 1.0, h));
   col = mix(col, vec3(0.55,0.42,0.28), smoothstep(0.0, -0.2, vDir.y));
   float s = max(dot(normalize(vDir), normalize(uSun)), 0.0);
-  col += vec3(1.0, 0.8, 0.5) * pow(s, 14.0) * 0.8;
-  col += vec3(3.0, 2.4, 1.6) * pow(s, 700.0);   // Sonnenscheibe (HDR -> Bloom)
+  col += vec3(1.0, 0.8, 0.5) * pow(s, 14.0) * 0.28;
+  col += vec3(2.2, 1.7, 1.1) * pow(s, 900.0);   // Sonnenscheibe (HDR -> Bloom)
+  col *= 0.82;
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -161,7 +162,7 @@ export class GameRenderer {
     });
     if (cfg.post) {
       if (!this.post) this.post = new PostFX(this.renderer, this.scene, this.camera);
-      this.post.bloom.strength = q === 'high' ? 0.55 : 0.4;
+      this.post.bloom.strength = q === 'high' ? 0.5 : 0.36;
       this.post.bloom.resolution.set(
         innerWidth * (q === 'high' ? 1 : 0.5),
         innerHeight * (q === 'high' ? 1 : 0.5),

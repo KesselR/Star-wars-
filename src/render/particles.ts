@@ -13,10 +13,13 @@ void main(){
   vec3 p = position + aVel * k + vec3(0.0, aMisc.x, 0.0) * 0.5 * age * age;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
-  float fade = smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.55, 1.0, t));
+  float depth = max(-mv.z, 0.01);
+  // Partikel direkt vor der Kamera ausblenden (sonst riesige Sprites / Weißblende)
+  float nearFade = smoothstep(1.2, 4.0, depth);
+  float fade = smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.55, 1.0, t)) * nearFade;
   vColor = vec4(aColor.rgb, aColor.a * fade);
   vShape = aT.w; vAngle = aMisc.w + aMisc.z * age; vLife = t;
-  gl_PointSize = aT.z * (1.0 + t * aMisc.x * 0.0) * uScale / max(0.5, -mv.z);
+  gl_PointSize = min(aT.z * uScale / max(0.5, depth), uScale * 0.22);
 }`;
 const FRAG = /* glsl */ `
 varying vec4 vColor; varying float vShape; varying float vAngle; varying float vLife;
