@@ -13,6 +13,7 @@ npm run dev        # Entwicklungsserver (http://localhost:5173)
 npm run build      # Typecheck + Produktionsbuild
 npm run preview    # Build lokal ansehen (Port 4173)
 npm run lint && npm test && npm run e2e
+FULLRUN=1 npm run e2e -- fullrun   # Bot-Durchlauf Welle 1 → Boss (langsam, nicht im CI)
 ```
 
 Das Audio startet erst nach dem ersten Klick (Browser-Vorgabe).
@@ -40,7 +41,7 @@ Schildträger lassen sich nur mit Kraftgriff (Schild entreißen), Kraftblitz ode
 
 ## Qualitätsstufen und Debug
 
-Low/Medium/High im Menü. Für Tests existiert `window.__wipfel` (Simulation vorspulen, Eingaben setzen, Statistik). Gemessen: ca. 230 Draw Calls in Welle 1.
+Low/Medium/High im Menü. Für Tests existiert `window.__wipfel` (Simulation vorspulen, Eingaben setzen, Statistik). Gemessen: ca. 185–230 Draw Calls (Welle 1). **F3** (oder `?perf` an der URL) blendet ein Leistungs-Overlay ein: FPS (Mittel und 1 % Low), Frame-Zeit, Draw Calls, Dreiecke, GPU-Name. Damit lassen sich die 60 FPS auf der eigenen GPU prüfen (siehe `docs/ENTSCHEIDUNGEN.md`, „Offene Messung“).
 
 ## Lizenz/Credits
 

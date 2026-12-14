@@ -32,8 +32,18 @@
 - Charaktere sind Kapsel-Rigs mit Keyframe-Posen, keine Skelettmodelle.
 - Kein SSAO, kein Depth of Field; Musik und Klang wurden nicht gehört, nur auf Fehlerfreiheit geprüft.
 - Wegfindung über Graphen, keine Navmesh; Kämpfe in engen Winkeln können hakeln.
-- Ein automatisierter Bot kann Schildträger nicht lösen; der vollständige Durchlauf Welle 1 → Boss wurde daher in Teilszenarien (Brückenschnitt, Griff, Blitz, Boss-Phasen, beide Finisher) geprüft, nicht in einem durchgehenden Lauf.
-- Headless-Tests liefen mit Software-Rendering (~10 FPS); 60 FPS auf echter GPU sind nicht gemessen.
+- Der Bot-Durchlauf (`tests/e2e/fullrun.spec.ts`, `FULLRUN=1`) ist ein Gottmodus-Bot: Er belegt die Spielbarkeit des Ablaufs, nicht Balance oder Schwierigkeit.
+
+## Offene Messung: echte GPU
+
+In dieser Entwicklungsumgebung steht keine GPU zur Verfügung (Software-Rendering, ~10 FPS). 60 FPS sind daher **nicht gemessen**. Zur Messung: `npm run dev` oder die Pages-Version öffnen, mit **F3** das Overlay einschalten, Qualität Low/Medium/High im Menü wechseln, Welle 3 und Boss spielen und FPS, 1 % Low, Draw Calls ablesen. Zielwerte: ≥ 60 FPS (Medium), 1 % Low ≥ 45, ≤ ~300 Draw Calls.
+
+## Durchgehender Lauf (Bot)
+
+Gottmodus-Bot, Software-Rendering: Welle 1 → 2 → 3 (Arena 60 %) → Boss (Phase A–C, Finisher) → Ergebnis, keine Konsolenfehler. Dabei gefundene und behobene Punkte:
+
+- Gegner ohne Wegverbindung (Pistolenschütze auf abgetrenntem Satelliten) blieben dauerhaft stehen und blockierten das Wellenende. Jetzt: nach 8 s ohne Pfad Rückführung per Seilrutsche (`noPathT` in `enemy.ts`).
+- Turmschützen sind mit Kraftblitz und Kraftgriff erreichbar (Zielkegel hängt an der Kameraausrichtung); der Bot braucht dafür gerenderte Frames, da die Kamera erst beim Rendern aktualisiert wird.
 
 ## Nächste Schritte
 

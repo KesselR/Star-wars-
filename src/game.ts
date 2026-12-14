@@ -1,3 +1,4 @@
+import { PerfOverlay } from './systems/perf';
 import * as THREE from 'three';
 import { EventBus } from './core/events';
 import { FixedLoop } from './core/loop';
@@ -55,6 +56,7 @@ export class Game {
   readonly input: Input;
   readonly audio = new AudioSystem();
   readonly ui: UI;
+  readonly perf: PerfOverlay;
   readonly fx: Particles;
   readonly waveRings: WaveRings;
   readonly arena: Arena;
@@ -162,6 +164,11 @@ export class Game {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.sm.is('playing', 'boss')) this.pause();
     });
+    this.perf = new PerfOverlay(document.body, this.gfx.renderer.getContext(), () => ({
+      calls: this.gfx.drawStats.calls,
+      tris: this.gfx.drawStats.tris,
+      quality: this.gfx.quality,
+    }));
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Enter' && this.sm.is('result')) this.restart();
     });
@@ -643,6 +650,7 @@ export class Game {
     const t0 = this.gfx.camera;
     void t0;
     this.frames++;
+    this.perf.frame(frameDt);
     this.fpsAcc += frameDt;
     if (this.fpsAcc >= 0.5) {
       this.fps = this.frames / this.fpsAcc;

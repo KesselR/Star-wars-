@@ -138,6 +138,7 @@ export class Enemy {
   /** Ursache für Umgebungs-Kills */
   envHit = 0;
   strandedT = 0;
+  noPathT = 0;
   fleeT = 0;
   fled = false;
   private attackVariant = 0;
@@ -541,9 +542,17 @@ export class Enemy {
       if (!this.onTower) {
         const wp = this.waypointTo(g.player.k.pos.x, g.player.k.pos.z);
         if (!wp) {
-          // Keine Verbindung: stehen bleiben und weiter schießen
+          // Keine Verbindung: stehen bleiben und weiter schießen; nach 8 s per Rettung zurückholen
           this.cooldown -= dt;
+          this.noPathT += dt;
+          if (this.noPathT > 8) {
+            this.noPathT = 0;
+            this.strandedT = 0;
+            this.enter('stranded');
+            return;
+          }
         } else if (Math.hypot(wp.x - g.player.k.pos.x, wp.z - g.player.k.pos.z) > 0.1) {
+          this.noPathT = 0;
           this.steer(wp.x - this.k.pos.x, wp.z - this.k.pos.z, this.speed, dt);
           return;
         } else {
